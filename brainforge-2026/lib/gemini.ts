@@ -2,12 +2,9 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const apiKey = process.env.GEMINI_API_KEY;
 
-if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not defined in environment variables.");
-}
-
-const genAI = new GoogleGenerativeAI(apiKey);
-const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+// Initialize conditionally to avoid build-time errors
+const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
+const model = genAI ? genAI.getGenerativeModel({ model: "gemini-pro" }) : null;
 
 export interface GamePerformanceMetrics {
     reactionTime: number;
@@ -54,6 +51,9 @@ export async function generateAdaptiveResponse(input: {
   `;
 
     try {
+        if (!model) {
+            throw new Error("Gemini model not initialized. Check API key.");
+        }
         const result = await model.generateContent(prompt);
         const response = await result.response;
         const text = response.text();
